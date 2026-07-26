@@ -1,0 +1,5 @@
+//definiing wavefunction
+function y = psi(x,b)
+    A = (2*(b^3))/%pi
+    y = A/(x^2+(b^2))
+endfunction

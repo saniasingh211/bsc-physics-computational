@@ -1,0 +1,69 @@
+clc
+clear
+funcprot(0)
+e = 1.60217663*(1D-19)     
+ep = 8.8541878128*(1D-12) 
+Z = 1  
+k = -Z*(e^2)*(1/(4*%pi*ep))
+m = 9.1093837*(1D-31)
+hbar = ((6.62607015/(2*%pi)))*(1D-34)
+
+function v_ = v(d) 
+         
+   v_ = ((k)*(d^-1))
+   
+endfunction
+
+Em = 13.6*e               //maximum energy Em.
+
+l = (hbar*2*%pi)/sqrt(2*m*Em)      //minimum local de Broglie wavelength λ
+
+h = l/(2*%pi)               //grid spacing = λ/2π
+
+xt = 1.057D-10         //classical turning point (n=1, E=-13.6 eV)
+
+r_i = 0
+
+n = round(2*((xt/h) + (4*%pi)))
+
+for i = 1:n
+    r(i) = r_i+(i*h)
+end
+
+I_ = zeros(n,n)
+I_0 = eye(n,n)
+I_1 = zeros(n,n)
+
+for i = 2:n
+    I_(i,i-1) = 1
+end
+
+for i = 1:n-1
+    
+    I_1(i,i+1) = 1
+    
+end 
+
+disp("I_-1",I_)
+disp("I_0",I_0)
+disp("I_1",I_1)
+
+A = (I_-(2*I_0)+I_1)/(h^2)
+disp("A",A)
+
+B = (I_+(10*I_0)+I_1)/12
+disp("B",B)
+
+V = diag(v(r))
+
+//disp("V",V)
+H = (((-(hbar^2))/(2*m))*(inv(B))*A)+V
+[u,E] = spec(H)
+
+
+disp("result: the first 3 energy eigenvalues obtained")
+for j = 1:3
+    disp(E(j,j)/e)
+end
+
+

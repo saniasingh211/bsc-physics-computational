@@ -1,0 +1,78 @@
+clc
+clear
+funcprot(0)
+e = 1.60217663*(1D-19)     
+ep = 8.8541878128*(1D-12) 
+Z = 1  
+k = -Z*(e^2)*(1/(4*%pi*ep))
+m = 9.1093837*(1D-31)
+hbar = ((6.62607015/(2*%pi)))*(1D-34)
+
+function v_ = v(d) 
+         
+   v_ = ((k)*(d^-1))
+   
+endfunction
+
+Em = 13.6*e               //maximum energy Em.
+
+l = (hbar*2*%pi)/sqrt(2*m*Em)      //minimum local de Broglie wavelength λ
+
+h = l/(2*%pi)               //grid spacing = λ/2π
+
+ctp = 1.0614D-10         //classical turning point (n=1)
+
+r_i = 0
+//r_f = ctp+(2*l)
+
+n = round(2*((ctp/h) + (4*%pi)))
+for i = 1:n
+    rr(i)=r_i+(i*h)
+end
+//r= [r_i:h:r_f]'
+//n=length(r)
+//h=r(2)-r(1)
+//rr = r(2:n-1)
+p = n
+I_ = zeros(p,p)
+I_0 = eye(p,p)
+I_1 = zeros(p,p)
+
+for i = 2:p
+    I_(i,i-1) = 1
+end
+
+for i = 1:p-1
+    
+    I_1(i,i+1) = 1
+    
+end 
+
+disp("I_-1",I_)
+disp("I_0",I_0)
+disp("I_1",I_1)
+
+A = (I_-(2*I_0)+I_1)/(h^2)
+disp("A",A)
+
+B = (I_+(10*I_0)+I_1)/12
+disp("B",B)
+
+/*A(1,p) = 1/(h^2)
+A(p,1) = h^-2
+B(1,p) = 1/12
+B(p,1) = 1/12*/
+
+V=diag(v(rr))
+
+//disp("V",V)
+H = (((-(hbar^2))/(2*m))*(inv(B))*A)+V
+[u,E] = spec(H)
+
+
+disp("result: the first 5 energy eigenvalues obtained")
+for j = 1:5
+    disp(E(j,j)/e)
+end
+
+

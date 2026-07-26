@@ -1,0 +1,50 @@
+//chapter 4
+//october 18, 2022
+//plot V(r) vs r morse potential
+clc
+clear
+funcprot(0)
+r_0 = 1.27
+a = 2.38/r_0
+D = 4.62 //J
+
+function v = V1(r)
+    
+    r_prime = (r-r_0)/(r_0)
+    v = D*((1-exp(-a*r_prime))^2)
+endfunction
+
+
+function v = V2(r)
+    
+    r_prime = (r-r_0)/(r_0)
+    v = D*((exp(-2*a*r_prime))-2*(exp(-a*r_prime)))
+    
+endfunction
+
+r_i = 0
+r_f = 10
+n = 100
+r = linspace(r_i,r_f,n)'
+v1 = V1(r)
+v2 = V2(r)
+for i = 1:n
+    g1(i) = 0.1444834
+    g2(i) = -4.4755166
+end  
+x=r
+y=[v1,g1,v2,g2]
+col = ["b","--r","m","--g"]
+xset("thickness",6)
+plot(x,v1,"b")
+plot(x,g1,"--r")
+plot(x,v2,"g")
+plot(x,g2,"-.m")
+xlabel("r (in Å) ","fontsize",3)
+ylabel("Energy (eV)","fontsize",3)
+hl=legend(['V1(r)'],['GS energy (V1) = 0.14 eV'],['V2(r)'],['GS energy(V2) = -4.47 eV'])
+
+
+
+
+

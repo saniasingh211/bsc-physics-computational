@@ -1,0 +1,16 @@
+//testing GS
+clc
+clear
+psi_1=[1,2,3]
+psi_2=[-1,-2,1]
+psi_3=[1,1,2]
+
+v1 = psi_1'
+v2 = psi_2'
+v3 = psi_3'
+
+u1 = v1/norm(v1)
+e2 = v2 - ((u1'*v2)*u1)
+u2 = e2/norm(e2)
+e3 = v3 - ((u1'*v3)*u1)+((u2'*v3)*u2)
+u3 = e3/norm(e3)

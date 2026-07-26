@@ -1,0 +1,32 @@
+clc
+clear
+funcprot(0)
+function [X,Y,Z]=rk4(xi,yi,zi,xf)
+    n=1000
+    X=linspace(xi,xf,n)
+    //h=0.10101
+    //X=[x0:h:xf]
+    n=length(X)
+    h=X(2)-X(1)
+    Y(1)=yi
+    Z(1)=zi
+    for i=1:n-1
+        x0=X(i)
+        y0=Y(i)
+        z0=Z(i)
+        k1=h*f1(x0,y0,z0)
+        l1=h*f2(x0,y0,z0)
+        k2=h*f1((x0+(h/2)),(y0+(k1/2)),(z0+(l1/2)))
+        l2=h*f2((x0+(h/2)),(y0+(k1/2)),(z0+(l1/2)))
+        k3=h*f1((x0+(h/2)),(y0+(k2/2)),(z0+(l2/2)))
+        l3=h*f2((x0+(h/2)),(y0+(k2/2)),(z0+(l2/2)))
+        k4=h*f1((x0+h),(y0+k3),(z0+l3))
+        l4=h*f2((x0+h),(y0+k3),(z0+l3))
+        k=(k1+(2*k2)+(2*k3)+k4)/6
+        l=(l1+(2*l2)+(2*l3)+l4)/6
+        y1=y0+k
+        z1=z0+l
+        Y(i+1)=y1
+        Z(i+1)=z1
+end
+endfunction

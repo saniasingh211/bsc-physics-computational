@@ -1,0 +1,99 @@
+//HCl molecule
+clc
+clear
+funcprot(0)
+r_0 = 1.27
+a = 2.38/r_0
+D = 4.62 //J
+//c = (e*1D+6)/(9D+16)
+
+
+function v = V1(r)
+    
+    r_prime = (r-r_0)/(r_0)
+    v = D*((1-exp(-a*r_prime))^2)
+endfunction
+
+
+function v = V2(r)
+    
+    r_prime = (r-r_0)/(r_0)
+    v = D*((exp(-2*a*r_prime))-2*(exp(-a*r_prime)))
+    
+endfunction
+
+m = 920.2*(10^6)
+h_ = 197*(10^6)*(10^-5) 
+r_i = 0
+r_f = 25
+n = 799
+
+//r = [r_i:h:r_f]
+r = linspace(r_i,r_f,n)
+h = r(2)-r(1) //step size
+C_1 = -(h_^2)/(2*m*(h^2))
+p = n-2
+x = r(2:n-1)
+// for V1
+
+    H1 = zeros(p,p)
+    H1(1,1) = (-2*C_1)+V1(r(2))
+    H1(1,2) = C_1
+    for i = 2:p-1
+        
+        
+        H1(i,i-1) = C_1
+        H1(i,i) = (-2*C_1)+V1(r(i+1))
+        H1(i,i+1) = C_1
+    end
+    
+    H1(p,p-1) = C_1
+    H1(p,p) = (-2*C_1)+V1(r(p+1))
+    [u1,E1] = spec(H1)
+//for V2
+H1 = zeros(p,p)
+    H2(1,1) = (-2*C_1)+V2(r(2))
+    H2(1,2) = C_1
+    for i = 2:p-1
+        
+        
+        H2(i,i-1) = C_1
+        H2(i,i) = (-2*C_1)+V2(r(i+1))
+        H2(i,i+1) = C_1
+    end
+    
+    H2(p,p-1) = C_1
+    H2(p,p) = (-2*C_1)+V2(r(p+1))
+    [u2,E2] = spec(H2)
+
+table_head=("n    E for V1       ΔE       E for V2      ΔE")
+for i=1:5
+    table(i,1)=i
+    table(i,2)=(E1(i,i))
+    table(i,3)=(E1(i+1,i+1))-(E1(i,i))
+    table(i,4)=E2(i,i)
+    table(i,5)=(E2(i+1,i+1))-(E2(i,i))
+    table(i,6)=table(i,2)-table(i,4)
+end
+disp(table_head)
+disp(table)
+
+//normalization and plotting of wavefunction - ground state
+
+N1 = inttrap(x,u1(:,1)^2)
+N2 = inttrap(x,u2(:,1)^2)
+U1 = u1(:,1)/sqrt(N1)
+U2 = u2(:,2)/sqrt(N2)
+R1 = U1./x'
+R2 = U2./x'
+xset("thickness",4)
+plot_range = 500
+plot(x(1:plot_range),R1(1:plot_range),"r")
+plot(x(1:plot_range),R2(1:plot_range),"b")
+xlabel("r (in Å) ","fontsize",4)
+ylabel("R(r)","fontsize",4)
+title("normalized wavefunction (ground state) for both potentials V1(r) and V2(r)","fontsize",4)
+hl=legend(['R(r) (V1)'],['R(r) (V2)'])
+
+//comparison with theoretical eigenvalues
+

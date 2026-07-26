@@ -1,0 +1,121 @@
+clc
+clear
+funcprot(0)
+e = 1  //charge on electron
+m = 938 //MeV/c^2
+h_ = 197.326
+r_i = -15
+r_f = 15
+n = 1000
+h = (r_f-r_i)/n
+r = linspace(r_i,r_f,n)
+C_1 = -(h_^2)/(2*m*(h^2))
+p = n-2
+k = 0.297
+w=sqrt(k/m)
+
+function v = V(d)
+   v = (1/2)*k*(d^2)
+endfunction
+x=r(2:n-1)
+H = zeros(p,p)
+H(1,1) = (-2*C_1)+V(r(2))
+H(1,2) = C_1
+for i = 2:p-1
+    
+    
+    H(i,i-1) = C_1
+    H(i,i) = (-2*C_1)+V(r(i+1))
+    H(i,i+1) = C_1
+end
+H(p,p-1) = C_1
+H(p,p) = (-2*C_1)+V(r(p+1))
+[c,d] = spec(H)
+
+function y = tr_f1(x,b) 
+    y = exp(-b*(x^2))
+endfunction
+
+
+//trial wavefunctions
+
+u_1 = tr_f1(x,0.0422449)
+psi_1 = u_1/sqrt(inttrap(x,u_1.*u_1))
+v1 = psi_1'
+u1 = v1/norm(v1)
+
+B2 = linspace(0.035,0.05,200)
+for i = 1:length(B2)
+    b = B2 (i)
+    xi = x(i)
+    u_2 = x.*(tr_f1(x,b))
+    psi_2 = u_2/sqrt(inttrap(x,u_2.*u_2))
+    v2 = psi_2'
+    e2 = v2 - ((u1'*v2)*u1)
+    u2 = e2/norm(e2)
+    exp_H_e2 = inttrap(x, e2.*(H*e2))
+    exp_H2(i) = exp_H_e2
+    M2(:,i) = e2
+end
+
+//plot(B2,exp_H2)
+[a2,b2] = min(exp_H2)
+b2_opt = B2(b2)
+e2_f = M2(:,b2)
+u2 = e2_f/norm(e2_f)
+
+B3 = linspace(0.03,0.08,501)
+
+for i = 1:length(B3)
+
+    b = B3 (i)
+    u_3 = (-x^2).*(tr_f1(x,b))
+    psi_3 = u_3/sqrt(inttrap(x,u_3.*u_3))
+    v3 = psi_3'
+    e3 = v3 - ((u1'*v3)*u1)+((u2'*v3)*u2)
+    u3 = e3/norm(e3)
+    exp_H_e3 = inttrap(x, e3.*(H*e3))
+    exp_H3(i) = exp_H_e3
+    M3(:,i) = e3/sqrt(inttrap(x,e3^2))
+    
+end
+
+
+/*b = B3(i)
+    u_3 = (-x^2).*(tr_f1(x,b))
+    psi_3 = u_3/sqrt(inttrap(x,u_3.*u_3))
+    v3 = psi_3'
+    e3 = v3 - ((u1'*v3)*u1)+((u2'*v3)*u2)
+    u3 = e3/norm(e3)
+    e3 = e3/sqrt(inttrap(x,e3.*e3))
+    exp_H_e3 = inttrap(x, e3.*(H*e3))
+    exp_H3(i) = exp_H_e3
+    M3(:,i) = e3/sqrt(inttrap(x,e3^2))*/
+    
+    
+ 
+[a3,b3] = min(exp_H3)
+b3_opt = B3(b3)
+e3_f = M3(:,b3)
+
+exp_H_psi_1 = inttrap(x, psi_1'.*(H*psi_1'))
+
+//and now, we check
+disp("GS theoretical: "+string(0.5*w*h_/e)+" MeV")
+disp("GS calculated: "+string(exp_H_psi_1)+" MeV")
+
+disp("ES 1 theoretical: "+string(1.5*w*h_/e)+" MeV")
+disp("ES 1 calculated (e2):  "+string(a2)+" MeV")
+
+disp("ES 2 theoretical: "+string(2.5*w*h_/e)+" MeV")
+disp("ES 2 calculated (e3):  "+string(a3)+" MeV")
+
+//subplot(2,2,2)
+title("2nd excited state")
+//plot(x',psi_3,"r","linewidth",4)
+
+//plot(x',e3_f,"linewidth",4)
+//plot(x',c(:,3)/sqrt(inttrap(x,c(:,3)^2)),"g--","linewidth",4)
+plot(x',c(:,3)/sqrt(inttrap(x,c(:,3)^2)),"k","linewidth",4)
+//hl = legend("orthogonal WVF (gram schmidt)","spec wvf")
+
